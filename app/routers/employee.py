@@ -1,10 +1,10 @@
 
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from database import get_db
 from app.models.employee import Employee
+from app.models.user import User
 from app.schemas.employee import EmployeeCreate, EmployeeResponse
 from app.services.auth_dependencies import require_role
 
@@ -57,7 +57,7 @@ def get_all_employees(
     return db.query(Employee).all()
 
 
-# 3. GET EMPLOYEE BY ID - HR ONLY FOR NOW
+# 3. GET EMPLOYEE BY ID - HR ONLY
 @router.get(
     "/{employee_id}",
     response_model=EmployeeResponse
@@ -107,6 +107,14 @@ def update_employee(
         for key, value in update_data.items():
             setattr(employee, key, value)
 
+        # Keep login status consistent with employment status
+        user = db.query(User).filter(
+            User.employee_id == employee_id
+        ).first()
+
+        if user and employee.employment_status == "Inactive":
+            user.is_active = False
+
         db.commit()
         db.refresh(employee)
 
@@ -143,6 +151,13 @@ def deactivate_employee(
 
     try:
         employee.employment_status = "Inactive"
+
+        user = db.query(User).filter(
+            User.employee_id == employee_id
+        ).first()
+
+        if user:
+            user.is_active = False
 
         db.commit()
         db.refresh(employee)

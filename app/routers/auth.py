@@ -28,9 +28,9 @@ def login(login_data: UserLogin, db: Session = Depends(get_db)):
 
     if not user.is_active:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="User account is inactive"
-        )
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid employee ID or password"
+    )
 
     if not verify_password(login_data.password, user.password_hash):
         raise HTTPException(
