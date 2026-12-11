@@ -6,3 +6,4 @@ __pycache__/
 .pytest_cache/
 .vscode/
 create_hr_test_user.py
+app/reset_employee_password.py
