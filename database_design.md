@@ -3,7 +3,7 @@
 ## Database Design
 
 ### Database Name
-employee_leave_management
+employee_leave_db
 
 ### Database
 MySQL
