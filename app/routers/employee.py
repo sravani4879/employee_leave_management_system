@@ -1,10 +1,12 @@
 
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from database import get_db
 from app.models.employee import Employee
 from app.schemas.employee import EmployeeCreate, EmployeeResponse
+from app.services.auth_dependencies import require_role
 
 
 router = APIRouter(
@@ -13,7 +15,7 @@ router = APIRouter(
 )
 
 
-# 1. CREATE EMPLOYEE
+# 1. CREATE EMPLOYEE - HR ONLY
 @router.post(
     "/",
     response_model=EmployeeResponse,
@@ -21,7 +23,8 @@ router = APIRouter(
 )
 def create_employee(
     employee_data: EmployeeCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user=Depends(require_role("HR"))
 ):
     try:
         new_employee = Employee(**employee_data.model_dump())
@@ -38,29 +41,31 @@ def create_employee(
 
         raise HTTPException(
             status_code=500,
-            detail=str(error)
+            detail="Unable to create employee"
         )
 
 
-# 2. GET ALL EMPLOYEES
+# 2. GET ALL EMPLOYEES - HR ONLY
 @router.get(
     "/",
     response_model=list[EmployeeResponse]
 )
 def get_all_employees(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user=Depends(require_role("HR"))
 ):
     return db.query(Employee).all()
 
 
-# 3. GET EMPLOYEE BY ID
+# 3. GET EMPLOYEE BY ID - HR ONLY FOR NOW
 @router.get(
     "/{employee_id}",
     response_model=EmployeeResponse
 )
 def get_employee_by_id(
     employee_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user=Depends(require_role("HR"))
 ):
     employee = db.query(Employee).filter(
         Employee.employee_id == employee_id
@@ -75,7 +80,7 @@ def get_employee_by_id(
     return employee
 
 
-# 4. UPDATE EMPLOYEE
+# 4. UPDATE EMPLOYEE - HR ONLY
 @router.put(
     "/{employee_id}",
     response_model=EmployeeResponse
@@ -83,7 +88,8 @@ def get_employee_by_id(
 def update_employee(
     employee_id: int,
     employee_data: EmployeeCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user=Depends(require_role("HR"))
 ):
     employee = db.query(Employee).filter(
         Employee.employee_id == employee_id
@@ -112,17 +118,18 @@ def update_employee(
 
         raise HTTPException(
             status_code=500,
-            detail=str(error)
+            detail="Unable to update employee"
         )
 
 
-# 5. DEACTIVATE EMPLOYEE
+# 5. DEACTIVATE EMPLOYEE - HR ONLY
 @router.delete(
     "/{employee_id}"
 )
 def deactivate_employee(
     employee_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user=Depends(require_role("HR"))
 ):
     employee = db.query(Employee).filter(
         Employee.employee_id == employee_id
@@ -152,5 +159,5 @@ def deactivate_employee(
 
         raise HTTPException(
             status_code=500,
-            detail=str(error)
+            detail="Unable to deactivate employee"
         )

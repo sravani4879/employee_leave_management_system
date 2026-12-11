@@ -5,3 +5,4 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .vscode/
+create_hr_test_user.py
