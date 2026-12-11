@@ -1,5 +1,4 @@
 
-
 import os
 from pathlib import Path
 
@@ -11,7 +10,26 @@ from sqlalchemy.engine import URL
 
 # Load environment variables
 env_path = Path(__file__).resolve().parent / ".env"
-load_dotenv(env_path, override=True)
+load_dotenv(env_path)
+
+
+# Validate required database environment variables
+required_variables = [
+    "DB_USER",
+    "DB_PASSWORD",
+    "DB_HOST",
+    "DB_NAME"
+]
+
+missing_variables = [
+    variable for variable in required_variables
+    if not os.getenv(variable)
+]
+
+if missing_variables:
+    raise RuntimeError(
+        f"Missing database environment variables: {', '.join(missing_variables)}"
+    )
 
 
 # Database URL
