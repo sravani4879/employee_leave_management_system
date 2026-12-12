@@ -1,177 +1,185 @@
-# Employee Management and Leave Management System
+# Employee Management & Leave Management System
 
-A backend REST API application built using Python, FastAPI, and MySQL to manage employee records, user authentication, role-based access, leave applications, approvals, and leave balances.
+A full-stack portfolio project for managing employee records and employee leave workflows. The application uses **FastAPI and MySQL** for the backend and **React + Vite** for the frontend.
 
 ## Features
 
-### Employee Management
-- Create employee records.
-- Retrieve employee details.
-- Update employee information.
-- Delete employee records.
+### Employee
+- Sign in using an employee account.
+- View leave balances and personal leave requests.
+- Submit leave requests and check their status.
 
-### Authentication and Authorization
-- JWT-based authentication.
+### Manager
+- View leave requests submitted by employees assigned to the manager's team.
+- Approve or reject pending team leave requests.
+
+### HR
+- Create, view, update, and deactivate employee records.
+- View all leave requests and employee leave balances.
+
+### Backend rules and security
+- JWT-based authentication and role-based access for Employee, Manager, and HR.
 - Password hashing using Argon2.
-- Role-based access control.
-- Supported roles: Employee, Manager, HR.
+- Leave-day calculation and leave-balance validation.
+- Validation for overlapping leave requests.
+- Pending requests reserve available leave days; approved requests update used leave days.
+- Deactivation retains the employee record and disables the linked user account.
 
-### Leave Management
-- Employees can apply for leave.
-- Employees can view their own leave history.
-- Managers can view leave requests from their assigned team.
-- Managers can approve or reject leave requests.
-- HR can view all leave requests.
-- HR can view employee leave balances.
-- Automatic leave-day calculation.
-- Leave balance validation.
-- Overlapping leave request validation.
-- Pending leave requests reserve available leave days.
+> **Current limitation:** Creating an employee from the HR form creates the employee record only. It does not automatically create a user login or password. User provisioning must be handled separately.
 
 ## Technology Stack
 
-- Python 3.13.2
-- FastAPI
-- MySQL
-- SQLAlchemy
-- Pydantic
-- PyMySQL
-- PyJWT
-- Argon2
-- Uvicorn
-- Postman
-
-## Database Design
-
-Database name: `employee_leave_db`
-
-The database contains five main tables:
-
-1. `departments`
-2. `employees`
-3. `users`
-4. `leave_requests`
-5. `leave_balances`
-
-Database documentation: [`database_design.md`](database_design.md)
-
-ER Diagram: [`Employee Leave Management System – ER Diagram.drawio`](Employee%20Leave%20Management%20System%20%E2%80%93%20ER%20Diagram.drawio)
+- **Backend:** Python 3.13, FastAPI, SQLAlchemy, Pydantic, Uvicorn
+- **Database:** MySQL, PyMySQL
+- **Authentication:** PyJWT, pwdlib / Argon2
+- **Frontend:** React, Vite, JavaScript, CSS
+- **Testing:** pytest, FastAPI TestClient
+- **Tools:** VS Code, MySQL Workbench, Swagger UI, Git, GitHub
 
 ## Project Structure
 
 ```text
 employee_leave_management_system/
-│
 ├── app/
 │   ├── models/
 │   ├── routers/
 │   ├── schemas/
 │   ├── services/
 │   └── main.py
-│
+├── tests/
+│   ├── conftest.py
+│   ├── test_api.py
+│   ├── test_auth_dependencies.py
+│   └── test_security.py
+├── frontend/
+│   ├── public/
+│   └── src/
+│       ├── App.jsx
+│       ├── App.css
+│       └── index.css
 ├── database.py
 ├── database_design.md
+├── Employee Leave Management System – ER Diagram.drawio
 ├── requirements.txt
-├── .gitignore
 └── README.md
 ```
 
-## Installation and Setup
+## Prerequisites
 
-### 1. Clone the repository
+Install the following before setup:
 
-```bash
-git clone https://github.com/sravani4879/employee_leave_management_system.git
-cd employee_leave_management_system
-```
+- Python 3.13 or compatible version
+- Node.js and npm
+- MySQL Server
+- Git
 
-### 2. Create a virtual environment
+## Backend Setup
 
-```bash
-python -m venv venv
-```
+Run these commands from the project root.
 
-### 3. Activate the virtual environment
+1. Clone the repository and enter the folder:
 
-Windows PowerShell:
+   ```bash
+   git clone https://github.com/sravani4879/employee_leave_management_system.git
+   cd employee_leave_management_system
+   ```
+
+2. Create and activate a virtual environment.
+
+   **Windows PowerShell:**
+
+   ```powershell
+   python -m venv venv
+   .\venv\Scripts\Activate.ps1
+   ```
+
+3. Install Python dependencies:
+
+   ```powershell
+   pip install -r requirements.txt
+   ```
+
+4. Create the MySQL database:
+
+   ```sql
+   CREATE DATABASE employee_leave_db;
+   ```
+
+5. Create a `.env` file in the project root. Add your own local values:
+
+   ```dotenv
+   DB_USER=your_mysql_username
+   DB_PASSWORD=your_mysql_password
+   DB_HOST=localhost
+   DB_PORT=3306
+   DB_NAME=employee_leave_db
+
+   SECRET_KEY=replace_with_a_random_secret_at_least_32_bytes_long
+   ALGORITHM=HS256
+   ACCESS_TOKEN_EXPIRE_MINUTES=30
+   ```
+
+   Do not commit `.env` or share real credentials. `DB_PORT`, `ALGORITHM`, and `ACCESS_TOKEN_EXPIRE_MINUTES` have defaults in the application, but they may be specified as shown.
+
+6. Create the required tables and initial department, employee, user, and leave-balance records in MySQL using the schema in [`database_design.md`](database_design.md). The repository currently documents the database design; it does not include an automated migration or seed-data script.
+
+7. Start the backend:
+
+   ```powershell
+   python -m uvicorn app.main:app --reload
+   ```
+
+   Backend base URL: `http://127.0.0.1:8000`
+
+   API documentation:
+   - Swagger UI: `http://127.0.0.1:8000/docs`
+   - ReDoc: `http://127.0.0.1:8000/redoc`
+
+## Frontend Setup
+
+Open a second terminal and run these commands:
 
 ```powershell
-.\venv\Scripts\Activate.ps1
+cd frontend
+npm install
+npm run dev
 ```
 
-### 4. Install dependencies
+Open the Vite development URL shown in the terminal (typically `http://localhost:5173`). The frontend is configured to call the backend at `http://127.0.0.1:8000`. The backend CORS configuration currently allows `http://localhost:5173`.
 
-```bash
-pip install -r requirements.txt
+To create a production build:
+
+```powershell
+npm run build
 ```
 
-### 5. Configure environment variables
+## Automated Tests
 
-Create a `.env` file in the project root.
+From the project root, with the virtual environment activated and dependencies installed:
 
-Configure your own database connection and JWT secret values. Never commit `.env` or expose credentials.
-
-### 6. Create the MySQL database
-
-```sql
-CREATE DATABASE employee_leave_db;
+```powershell
+python -m pytest -v
 ```
 
-Configure the database tables according to `database_design.md`.
+The latest local test run for this project completed with **21 passed**. A Starlette/httpx deprecation warning was also reported; it did not cause a test failure.
 
-### 7. Run the application
+## Manual Workflow Verification
 
-```bash
-python -m uvicorn app.main:app --reload
-```
+The following browser workflows were manually checked during development:
 
-## API Documentation
+- Employee submits a leave request and sees it in their request table.
+- Manager sees the team request and approves it.
+- Employee sees the updated `Approved` status.
+- HR creates an employee, updates the job title, and deactivates the employee.
+- HR views all leave requests and employee leave balances.
 
-After starting the application, open:
+## Database Documentation
 
-- Swagger UI: http://127.0.0.1:8000/docs
-- ReDoc: http://127.0.0.1:8000/redoc
+- [`database_design.md`](database_design.md) — tables, columns, and relationships.
+- [`Employee Leave Management System – ER Diagram.drawio`](Employee%20Leave%20Management%20System%20%E2%80%93%20ER%20Diagram.drawio) — ER diagram source.
 
-## API Modules
+## Notes
 
-| Module | Main functionality |
-|---|---|
-| Authentication | Login and current-user details |
-| Employees | Employee CRUD operations |
-| Leave Applications | Apply and view personal leave requests |
-| Team Leave | Manager review and team requests |
-| HR Leave | View all requests and leave balances |
-
-## Testing
-
-The API has been manually tested using Postman.
-
-Testing includes:
-
-- Login and JWT authentication.
-- Role-based access permissions.
-- Employee leave applications.
-- Leave approval and rejection.
-- Leave balance calculations.
-- Invalid date validation.
-- Insufficient leave balance.
-- Overlapping leave requests.
-- Unauthorized access attempts.
-
-## Security
-
-- Passwords are stored as Argon2 hashes.
-- JWT tokens are used for authentication.
-- Role-based authorization restricts protected endpoints.
-- Environment variables are used for sensitive configuration.
-
-## Future Improvements
-
-- Automated testing using Pytest.
-- Frontend application.
-- Deployment and production configuration.
-- Email notifications for leave approvals and rejections.
-
-## Author
-
-Developed as a backend portfolio project using Python, FastAPI, and MySQL.
+- This is a local development / portfolio project. Deployment, production secrets management, and automated database migrations are not included.
+- Keep the backend and frontend running in separate terminals while testing locally.
+- Never commit database passwords, JWT secrets, access tokens, or real user credentials.
